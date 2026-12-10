@@ -22,13 +22,6 @@
 // Load DDEV Drupal add-on autoloader.
 require_once '/var/www/html/.ddev/drupal/autoload.php';
 
-// Deprecated: .ddev/drupal/assets/settings.local.php could set
-// $ddev_drupal_production / $ddev_drupal_cache_production. Still honored, but
-// settings.ddev-drupal-config.php replaces it.
-if (is_readable(\Ddev\Drupal\SettingsConfig::LEGACY_FILE)) {
-  require \Ddev\Drupal\SettingsConfig::LEGACY_FILE;
-}
-
 $ddev_drupal = \Ddev\Drupal\SettingsConfig::resolve(
   $app_root . '/' . $site_path,
   isset($ddev_drupal_production) ? (bool) $ddev_drupal_production : NULL,

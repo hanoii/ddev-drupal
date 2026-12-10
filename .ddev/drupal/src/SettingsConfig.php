@@ -25,8 +25,6 @@ final class SettingsConfig {
 
   const FILENAME = 'settings.ddev-drupal-config.php';
 
-  const LEGACY_FILE = '/var/www/html/.ddev/drupal/assets/settings.local.php';
-
   const DEFAULT_PRESET = 'dev';
 
   /**
