@@ -174,19 +174,25 @@ over it.
 
 ### Upgrading from earlier versions
 
-The add-on's `.ddev/drupal/assets/settings.dev.php` has been removed, after a
-release as a shim: it was renamed `settings.ddev-drupal.php`. A `settings.php`
-still requiring the old name fails; point it to the new one. `ddev add-on get`
-deletes the old file and names each `settings.php` that still requires it.
+Removed, after a release as deprecated:
+
+- The add-on's `.ddev/drupal/assets/settings.dev.php`, renamed
+  `settings.ddev-drupal.php`. A `settings.php` still requiring the old name
+  fails; point it to the new one. `ddev add-on get` deletes the old file and
+  names each `settings.php` that still requires it.
+- `.ddev/drupal/assets/settings.local.php` is no longer read, and
+  `ddev add-on get` refuses to upgrade while it exists. Move it to a `'preset'`
+  in [the config file](#the-config-file): `$ddev_drupal_production = TRUE` is
+  `'prod'`, `$ddev_drupal_cache_production = TRUE` is `'cache'`. Then delete it.
 
 Everything else that worked before still works, but is deprecated.
 `ddev add-on get` warns about each of these it finds in the project (this add-on
 needs DDEV v1.24.8 or later):
 
-- `.ddev/drupal/assets/settings.local.php` setting `$ddev_drupal_production` /
-  `$ddev_drupal_cache_production` is still read: production maps to the `prod`
-  preset, cache production to `cache`. Move it to a `'preset'` in
-  [the config file](#the-config-file) and delete the old file.
+- `$ddev_drupal_production` / `$ddev_drupal_cache_production` set in a
+  `settings.php` are still read: production maps to the `prod` preset, cache
+  production to `cache`. Use a `'preset'` in [the config file](#the-config-file)
+  instead.
 - The `DDEV_DRUPAL_PRODUCTION` / `DDEV_DRUPAL_CACHE_PRODUCTION` environment
   variables map to the same presets, now read as real booleans (`false` is
   false). Use `DDEV_DRUPAL_PRESET` instead.

@@ -9,8 +9,7 @@ setup() {
   mkdir -p ${TESTDIR}
 
   # Install from a copy of what git would ship (tracked and new files), not
-  # from the checkout: it may hold ignored local files, like a legacy
-  # drupal/assets/settings.local.php.
+  # from the checkout: it may hold ignored local files.
   export ADDON_DIR="${TESTDIR}-addon"
   rm -rf ${ADDON_DIR}
   mkdir -p ${ADDON_DIR}
@@ -47,7 +46,7 @@ $settings = $config = [];
 if (getenv('PROBE_DEFAULTS') !== FALSE) {
   $ddev_drupal_defaults = json_decode(getenv('PROBE_DEFAULTS'), TRUE);
 }
-// Same as a legacy settings.local.php setting it.
+// Same as a legacy settings.php setting it.
 if (getenv('PROBE_LEGACY_CACHE_PRODUCTION') !== FALSE) {
   $ddev_drupal_cache_production = (bool) getenv('PROBE_LEGACY_CACHE_PRODUCTION');
 }
@@ -165,20 +164,31 @@ require '/var/www/html/.ddev/drupal/assets/settings.dev.php';
 $settings['container_yamls'][] = '/var/www/html/.ddev/drupal/assets/dev.services.yml';
 $ddev_drupal_production = TRUE;
 EOF
-  touch .ddev/drupal/assets/settings.local.php
   mkdir -p web/sites/legacy-split
   cat > web/sites/legacy-split/settings.ddev-drupal-config.php <<'EOF'
 <?php
 return ['config_split' => 'local'];
 EOF
   printf 'web_environment:\n  - DDEV_DRUPAL_CACHE_PRODUCTION=true\n' > .ddev/config.legacy.yaml
-  # As an earlier version installed it.
+  # As an earlier version installed them.
   printf '<?php\n\n// #ddev-generated\n' > .ddev/drupal/assets/settings.dev.php
+  printf '#ddev-generated\n\n/settings.local.php\n' > .ddev/drupal/assets/.gitignore
+
+  # A legacy settings.local.php stops the upgrade until it is moved.
+  touch .ddev/drupal/assets/settings.local.php
+  run ddev add-on get ${ADDON_DIR}
+  echo "$output"
+  [ "$status" -ne 0 ]
+  echo "$output" | grep -F 'Upgrade stopped: .ddev/drupal/assets/settings.local.php'
+  echo "$output" | grep -F 'Start from the example: .ddev/drupal/assets/example.settings.ddev-drupal-config.php'
+  [ -e .ddev/drupal/assets/settings.dev.php ]
+  rm .ddev/drupal/assets/settings.local.php
+
   out=$(ddev add-on get ${ADDON_DIR} 2>&1)
   echo "$out"
   echo "$out" | grep -F 'Installed drupal'
   [ ! -e .ddev/drupal/assets/settings.dev.php ]
-  echo "$out" | grep -F 'Deprecated: .ddev/drupal/assets/settings.local.php'
+  [ ! -e .ddev/drupal/assets/.gitignore ]
   echo "$out" | grep -F 'Removed: web/sites/default/settings.php requires .ddev/drupal/assets/settings.dev.php'
   echo "$out" | grep -F 'Deprecated: web/sites/default/settings.php loads .ddev/drupal/assets/dev.services.yml'
   echo "$out" | grep -F 'Deprecated: web/sites/default/settings.php sets $ddev_drupal_production'

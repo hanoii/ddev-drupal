@@ -5,6 +5,22 @@ project_files:
 dependencies:
   - hanoii/ddev-pimp-my-shell
 ddev_version_constraint: '>= v1.24.8'
+pre_install_actions:
+  - |
+    #ddev-description:Check for removed hanoii/ddev-drupal settings
+    if [ -f "${DDEV_APPROOT}/.ddev/drupal/assets/settings.local.php" ]; then
+      echo "Upgrade stopped: .ddev/drupal/assets/settings.local.php is no longer supported."
+      echo "Move it to a 'preset' in sites/<site>/settings.ddev-drupal-config.php, then delete it and run this again:"
+      echo "\$ddev_drupal_production = TRUE maps to 'prod', \$ddev_drupal_cache_production = TRUE to 'cache'."
+      example=example.settings.ddev-drupal-config.php
+      if [ -f "${DDEV_APPROOT}/.ddev/drupal/assets/$example" ]; then
+        echo "Start from the example: .ddev/drupal/assets/$example"
+      else
+        echo "Start from the example: https://github.com/hanoii/ddev-drupal/blob/main/drupal/assets/$example"
+      fi
+      echo "See https://github.com/hanoii/ddev-drupal#upgrading-from-earlier-versions"
+      exit 1
+    fi
 post_install_actions:
   - |
     #ddev-warning-exit-code: 2
@@ -15,14 +31,13 @@ post_install_actions:
       echo "Deprecated: $*"
       found=1
     }
-    # Removed from the add-on: delete the copy an earlier version installed.
-    old="${DDEV_APPROOT}/.ddev/drupal/assets/settings.dev.php"
-    if [ -f "$old" ] && grep -q '#ddev-generated' "$old"; then
-      rm -f "$old"
-    fi
-    if [ -f "${DDEV_APPROOT}/.ddev/drupal/assets/settings.local.php" ]; then
-      warn ".ddev/drupal/assets/settings.local.php: set a 'preset' in sites/<site>/settings.ddev-drupal-config.php instead, then delete it."
-    fi
+    # Removed from the add-on: delete the copies an earlier version installed.
+    for old in settings.dev.php .gitignore; do
+      old="${DDEV_APPROOT}/.ddev/drupal/assets/$old"
+      if [ -f "$old" ] && grep -q '#ddev-generated' "$old"; then
+        rm -f "$old"
+      fi
+    done
     for f in "${DDEV_APPROOT}/${DDEV_DOCROOT:+${DDEV_DOCROOT}/}"sites/*/settings*.php; do
       [ -f "$f" ] || continue
       rel="${f#"${DDEV_APPROOT}"/}"
