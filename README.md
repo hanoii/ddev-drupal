@@ -174,13 +174,15 @@ over it.
 
 ### Upgrading from earlier versions
 
-Everything that worked before still works, but is deprecated. `ddev add-on get`
-warns about each of these it finds in the project (this add-on needs DDEV
-v1.24.8 or later):
+The add-on's `.ddev/drupal/assets/settings.dev.php` has been removed, after a
+release as a shim: it was renamed `settings.ddev-drupal.php`. A `settings.php`
+still requiring the old name fails; point it to the new one. `ddev add-on get`
+deletes the old file and names each `settings.php` that still requires it.
 
-- The add-on's `.ddev/drupal/assets/settings.dev.php` is now a one-line shim
-  that requires `settings.ddev-drupal.php`. Point your `settings.php` to the new
-  name.
+Everything else that worked before still works, but is deprecated.
+`ddev add-on get` warns about each of these it finds in the project (this add-on
+needs DDEV v1.24.8 or later):
+
 - `.ddev/drupal/assets/settings.local.php` setting `$ddev_drupal_production` /
   `$ddev_drupal_cache_production` is still read: production maps to the `prod`
   preset, cache production to `cache`. Move it to a `'preset'` in

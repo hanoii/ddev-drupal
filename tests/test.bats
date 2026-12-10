@@ -172,11 +172,14 @@ EOF
 return ['config_split' => 'local'];
 EOF
   printf 'web_environment:\n  - DDEV_DRUPAL_CACHE_PRODUCTION=true\n' > .ddev/config.legacy.yaml
+  # As an earlier version installed it.
+  printf '<?php\n\n// #ddev-generated\n' > .ddev/drupal/assets/settings.dev.php
   out=$(ddev add-on get ${ADDON_DIR} 2>&1)
   echo "$out"
   echo "$out" | grep -F 'Installed drupal'
+  [ ! -e .ddev/drupal/assets/settings.dev.php ]
   echo "$out" | grep -F 'Deprecated: .ddev/drupal/assets/settings.local.php'
-  echo "$out" | grep -F 'Deprecated: web/sites/default/settings.php requires .ddev/drupal/assets/settings.dev.php'
+  echo "$out" | grep -F 'Removed: web/sites/default/settings.php requires .ddev/drupal/assets/settings.dev.php'
   echo "$out" | grep -F 'Deprecated: web/sites/default/settings.php loads .ddev/drupal/assets/dev.services.yml'
   echo "$out" | grep -F 'Deprecated: web/sites/default/settings.php sets $ddev_drupal_production'
   echo "$out" | grep -F 'Deprecated: .ddev/config.legacy.yaml sets DDEV_DRUPAL_PRODUCTION'

@@ -10,10 +10,16 @@ post_install_actions:
     #ddev-warning-exit-code: 2
     #ddev-description:Check for deprecated hanoii/ddev-drupal settings
     found=
+    broken=
     warn() {
       echo "Deprecated: $*"
       found=1
     }
+    # Removed from the add-on: delete the copy an earlier version installed.
+    old="${DDEV_APPROOT}/.ddev/drupal/assets/settings.dev.php"
+    if [ -f "$old" ] && grep -q '#ddev-generated' "$old"; then
+      rm -f "$old"
+    fi
     if [ -f "${DDEV_APPROOT}/.ddev/drupal/assets/settings.local.php" ]; then
       warn ".ddev/drupal/assets/settings.local.php: set a 'preset' in sites/<site>/settings.ddev-drupal-config.php instead, then delete it."
     fi
@@ -21,7 +27,8 @@ post_install_actions:
       [ -f "$f" ] || continue
       rel="${f#"${DDEV_APPROOT}"/}"
       if grep -q '\.ddev/drupal/assets/settings\.dev\.php' "$f"; then
-        warn "$rel requires .ddev/drupal/assets/settings.dev.php: require settings.ddev-drupal.php instead."
+        echo "Removed: $rel requires .ddev/drupal/assets/settings.dev.php, which no longer exists: require settings.ddev-drupal.php instead."
+        broken=1
       fi
       if grep -q '\.ddev/drupal/assets/dev\.services\.yml' "$f"; then
         warn "$rel loads .ddev/drupal/assets/dev.services.yml: use the add-on's options instead."
@@ -40,7 +47,10 @@ post_install_actions:
       fi
     done
     if [ -n "$found" ]; then
-      echo "These still work for now. See https://github.com/hanoii/ddev-drupal#upgrading-from-earlier-versions"
+      echo "The deprecated ones still work for now."
+    fi
+    if [ -n "$found$broken" ]; then
+      echo "See https://github.com/hanoii/ddev-drupal#upgrading-from-earlier-versions"
       exit 2
     fi
 removal_actions:
