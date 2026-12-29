@@ -54,7 +54,10 @@ $settings['skip_permissions_hardening'] = TRUE;
 // ways of rebuilding cache. If needed you can still add it to your own
 // settings.
 // $settings['rebuild_access'] = TRUE;
-$settings['extension_discovery_scan_tests'] = TRUE;
+
+// Drupal ignores test modules and themes by default, and running tests does not
+// need this. To install one by hand, add it to your own settings.
+// $settings['extension_discovery_scan_tests'] = TRUE;
 
 // Cache backends shipped by this add-on (cache.backend.null and
 // cache.backend.database.null), available to any bin.
