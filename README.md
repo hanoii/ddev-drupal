@@ -62,7 +62,7 @@ The exception is Twig debug, applied while the container is built: use the
 Some settings are always applied:
 
 - Assertions (on PHP < 8.3, otherwise set `zend.assertions` in php.ini), verbose
-  error logging, `extension_discovery_scan_tests`.
+  error logging.
 - Any trusted host, `skip_permissions_hardening`.
 - A local `hash_salt` and `allow_insecure_derivatives` for images.
 - `/tmp` as temporary path, files in `sites/default/files` and private files in
